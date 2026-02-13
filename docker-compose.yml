@@ -1,0 +1,95 @@
+services:
+  landing:
+    build:
+      context: ./landing-service
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - AB_SERVICE_URL=http://ab:3002
+      - METRICS_SERVICE_URL=http://metrics:3003
+      - ADMIN_SERVICE_URL=http://admin:3001
+    depends_on:
+      ab:
+        condition: service_healthy
+      metrics:
+        condition: service_healthy
+      admin:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  ab:
+    build:
+      context: ./ab-assignment-service
+      dockerfile: Dockerfile
+    ports:
+      - "3002:3002"
+    environment:
+      - NODE_ENV=production
+      - PORT=3002
+      - DATA_DIR=/app/data
+    volumes:
+      - ab-data:/app/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3002/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  metrics:
+    build:
+      context: ./metrics-service
+      dockerfile: Dockerfile
+    ports:
+      - "3003:3003"
+    environment:
+      - NODE_ENV=production
+      - PORT=3003
+      - DATA_DIR=/app/data
+    volumes:
+      - metrics-data:/app/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3003/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  admin:
+    build:
+      context: ./admin-service
+      dockerfile: Dockerfile
+    ports:
+      - "3001:3001"
+    environment:
+      - NODE_ENV=production
+      - PORT=3001
+      - AB_SERVICE_URL=http://ab:3002
+      - METRICS_SERVICE_URL=http://metrics:3003
+      - DATA_DIR=/app/data
+    volumes:
+      - admin-data:/app/data
+    depends_on:
+      ab:
+        condition: service_healthy
+      metrics:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3001/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  ab-data:
+  metrics-data:
+  admin-data:

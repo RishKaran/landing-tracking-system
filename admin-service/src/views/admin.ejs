@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard — Landing Tracking</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: #f0f2f5;
+      color: #1a1a2e;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    header {
+      background: #1a1a2e;
+      color: #fff;
+      padding: 0 32px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    header h1 { font-size: 18px; font-weight: 600; letter-spacing: -0.02em; }
+    header span { font-size: 12px; color: #94a3b8; }
+    .container { max-width: 1200px; margin: 0 auto; padding: 32px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px; }
+    .card {
+      background: #fff;
+      border-radius: 10px;
+      padding: 24px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+    .card h2 {
+      font-size: 15px;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #f3f4f6;
+    }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid #f9fafb;
+    }
+    .toggle-row:last-of-type { border-bottom: none; }
+    .toggle-row label { font-size: 14px; color: #374151; cursor: pointer; user-select: none; }
+    input[type="checkbox"] {
+      width: 16px; height: 16px;
+      accent-color: #2563eb;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .form-group { margin-top: 16px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 500; color: #6b7280; margin-bottom: 6px; }
+    .form-group input[type="text"],
+    .form-group input[type="number"] {
+      width: 100%;
+      padding: 8px 12px;
+      border: 1px solid #e5e7eb;
+      border-radius: 6px;
+      font-size: 14px;
+      color: #1a1a2e;
+      transition: border-color 0.15s;
+    }
+    .form-group input:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+    .btn {
+      display: inline-block;
+      padding: 9px 20px;
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      margin-top: 16px;
+      transition: background 0.15s;
+    }
+    .btn:hover { background: #1d4ed8; }
+    .split-info {
+      display: flex;
+      gap: 24px;
+      margin-top: 16px;
+    }
+    .split-badge {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px 20px;
+      border-radius: 8px;
+      flex: 1;
+    }
+    .split-badge.a { background: #eff6ff; }
+    .split-badge.b { background: #fdf4ff; }
+    .split-badge .pct { font-size: 26px; font-weight: 700; }
+    .split-badge.a .pct { color: #2563eb; }
+    .split-badge.b .pct { color: #9333ea; }
+    .split-badge .lbl { font-size: 12px; font-weight: 600; color: #6b7280; margin-top: 2px; }
+    /* Stats */
+    .stat-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
+    .stat-card { background: #f9fafb; border-radius: 8px; padding: 16px 20px; }
+    .stat-card .value { font-size: 30px; font-weight: 700; color: #1a1a2e; }
+    .stat-card .label { font-size: 12px; color: #6b7280; margin-top: 4px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em; }
+    table { width: 100%; border-collapse: collapse; }
+    thead tr { background: #f9fafb; }
+    th {
+      text-align: left;
+      padding: 10px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #6b7280;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    td { padding: 12px 14px; border-bottom: 1px solid #f3f4f6; font-size: 14px; color: #374151; }
+    tr:last-child td { border-bottom: none; }
+    .grid-table { display: grid; grid-template-columns: 1fr 120px 120px; }
+    .grid-table .gt-header { background: #f9fafb; padding: 10px 14px; font-size: 12px; font-weight: 600; color: #6b7280; text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 1px solid #e5e7eb; }
+    .grid-table .gt-cell { padding: 12px 14px; font-size: 14px; color: #374151; border-bottom: 1px solid #f3f4f6; }
+    .grid-table .gt-cell:nth-child(3n+1) { } /* metric label */
+    .grid-table .gt-cell:nth-child(3n+2),
+    .grid-table .gt-cell:nth-child(3n+0) { text-align: left; }
+    .grid-table .gt-cell.gt-last { border-bottom: none; }
+    .grid-table .gt-cell.conversion { font-weight: 600; color: #059669; }
+    .variant-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .variant-badge.a { background: #eff6ff; color: #2563eb; }
+    .variant-badge.b { background: #fdf4ff; color: #9333ea; }
+    .conversion { font-weight: 600; color: #059669; }
+    .alert {
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-bottom: 24px;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .alert.success { background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; }
+    .alert.error   { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+    .alert { transition: opacity 0.4s ease; }
+    .alert.fade-out { opacity: 0; }
+    .empty-stats { text-align: center; padding: 48px; color: #9ca3af; font-size: 15px; }
+    @media (max-width: 768px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .stat-cards { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 480px) {
+      .stat-cards { grid-template-columns: 1fr; }
+      .container { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Admin Dashboard</h1>
+    <span>Landing Page Tracking System</span>
+  </header>
+
+  <div class="container">
+
+    <% if (message) { %>
+    <div class="alert <%= messageType %>" id="admin-toast">
+      <%= message %>
+    </div>
+    <script>
+      (function() {
+        var toast = document.getElementById('admin-toast');
+        if (toast) {
+          setTimeout(function() {
+            toast.classList.add('fade-out');
+            setTimeout(function() { toast.style.display = 'none'; }, 400);
+          }, 3000);
+        }
+      })();
+    </script>
+    <% } %>
+
+    <div class="grid-2">
+
+      <!-- Feature Flags -->
+      <div class="card">
+        <h2>Feature Flags</h2>
+        <form action="/flags" method="POST">
+          <div class="toggle-row">
+            <input type="checkbox" id="experimentEnabled" name="experimentEnabled" value="true" <%= flags.experimentEnabled ? 'checked' : '' %>>
+            <label for="experimentEnabled">Enable A/B Experiment</label>
+          </div>
+          <div class="toggle-row">
+            <input type="checkbox" id="showFeaturesSection" name="showFeaturesSection" value="true" <%= flags.showFeaturesSection ? 'checked' : '' %>>
+            <label for="showFeaturesSection">Show "Everything You Need to Grow" Section</label>
+          </div>
+          <div class="form-group">
+            <label>Testimonial Order (drag to reorder)</label>
+            <ul id="testimonial-order-list" style="list-style:none;padding:0;margin-top:8px;display:flex;flex-direction:column;gap:6px;">
+              <% flags.testimonialOrder.forEach(function(n, i) { %>
+              <li data-id="<%= n %>" style="display:flex;align-items:center;gap:8px;padding:8px 12px;background:#f9fafb;border:1px solid #e5e7eb;border-radius:6px;cursor:grab;font-size:13px;color:#374151;">
+                <span style="color:#9ca3af;font-size:16px;line-height:1">⠿</span>
+                <span>Review #<%= n %></span>
+                <input type="hidden" name="t<%= i+1 %>" class="order-input" value="<%= n %>">
+              </li>
+              <% }) %>
+            </ul>
+          </div>
+          <button type="submit" class="btn">Save Flags</button>
+        </form>
+      </div>
+      <script>
+        (function() {
+          var list = document.getElementById('testimonial-order-list');
+          if (!list) return;
+          var dragging = null;
+          list.querySelectorAll('li').forEach(function(item) {
+            item.addEventListener('dragstart', function() { dragging = item; item.style.opacity = '0.5'; });
+            item.addEventListener('dragend', function() { dragging = null; item.style.opacity = '1'; updateInputs(); saveOrder(); });
+            item.addEventListener('dragover', function(e) { e.preventDefault(); var r = item.getBoundingClientRect(); if (e.clientY < r.top + r.height / 2) { list.insertBefore(dragging, item); } else { list.insertBefore(dragging, item.nextSibling); } });
+            item.setAttribute('draggable', 'true');
+          });
+          function updateInputs() {
+            var inputs = list.querySelectorAll('.order-input');
+            list.querySelectorAll('li').forEach(function(li, i) { inputs[i].value = li.getAttribute('data-id'); });
+          }
+          function saveOrder() {
+            var order = [];
+            list.querySelectorAll('li').forEach(function(li) { order.push(parseInt(li.getAttribute('data-id'), 10)); });
+            fetch('/api/testimonial-order', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ order: order })
+            }).then(function(r) {
+              if (r.ok) {
+                var toast = document.getElementById('admin-toast');
+                if (!toast) {
+                  toast = document.createElement('div');
+                  toast.id = 'admin-toast';
+                  toast.className = 'alert success';
+                  document.querySelector('.container').insertBefore(toast, document.querySelector('.container').firstChild);
+                }
+                toast.textContent = 'Testimonial order saved';
+                toast.style.display = '';
+                toast.style.opacity = '1';
+                toast.classList.remove('fade-out');
+                setTimeout(function() { toast.classList.add('fade-out'); setTimeout(function() { toast.style.display = 'none'; }, 400); }, 3000);
+              }
+            }).catch(function() {});
+          }
+        })();
+      </script>
+
+      <!-- AB Experiment Config -->
+      <div class="card">
+        <h2>A/B Experiment Configuration</h2>
+        <form action="/config/ab" method="POST">
+          <div class="form-group">
+            <label for="trafficSplitPercentage">Variant A Traffic Allocation (%)</label>
+            <input
+              type="number"
+              id="trafficSplitPercentage"
+              name="trafficSplitPercentage"
+              value="<%= abConfig.trafficSplitPercentage %>"
+              min="0"
+              max="100"
+              step="1"
+            >
+          </div>
+          <div class="split-info">
+            <div class="split-badge a">
+              <div class="pct"><%= abConfig.trafficSplitPercentage %>%</div>
+              <div class="lbl">Variant A</div>
+            </div>
+            <div class="split-badge b">
+              <div class="pct"><%= 100 - abConfig.trafficSplitPercentage %>%</div>
+              <div class="lbl">Variant B</div>
+            </div>
+          </div>
+          <button type="submit" class="btn">Update Split</button>
+        </form>
+      </div>
+
+    </div>
+
+    <!-- Live Analytics Dashboard (client-side) -->
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;padding-bottom:12px;border-bottom:1px solid #f3f4f6;">
+        <h2 style="margin:0;border:none;padding:0;">Live Analytics</h2>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <span id="stats-status" style="font-size:12px;color:#9ca3af;">Loading...</span>
+          <button type="button" id="btn-refresh" class="btn" style="margin:0;padding:6px 14px;font-size:13px;">Refresh</button>
+          <button type="button" id="btn-reset" style="margin:0;padding:6px 14px;font-size:13px;background:#dc2626;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:500;">Reset All Data</button>
+        </div>
+      </div>
+
+      <!-- Section 1: Overview -->
+      <div id="overview-section"><div class="empty-stats">Loading analytics...</div></div>
+
+      <!-- Section 2: CTA Performance -->
+      <div id="cta-section" style="margin-top:24px;"></div>
+
+      <!-- Section 3: Testimonial Engagement -->
+      <div id="testimonial-section" style="margin-top:24px;"></div>
+
+      <!-- Section 4: Emails Collected -->
+      <div id="emails-section" style="margin-top:24px;"></div>
+
+      <!-- Section 5: Carousel Usage -->
+      <div id="carousel-section" style="margin-top:24px;"></div>
+    </div>
+
+  </div>
+
+  <script>
+    (function() {
+      var REFRESH_MS = 5000;
+      var statusEl = document.getElementById('stats-status');
+
+      function fetchDashboard() {
+        statusEl.textContent = 'Refreshing...';
+        statusEl.style.color = '#6b7280';
+        fetch('/api/stats/dashboard')
+          .then(function(r) {
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            return r.json();
+          })
+          .then(function(data) {
+            renderOverview(data.overview);
+            renderCtaPerformance(data.ctaPerformance);
+            renderTestimonials(data.testimonials);
+            renderEmailsCollected(data.emailsCollected);
+            renderCarousel(data.carousel);
+            statusEl.textContent = 'Updated: ' + new Date(data.generatedAt).toLocaleTimeString();
+            statusEl.style.color = '#059669';
+          })
+          .catch(function() {
+            statusEl.textContent = 'Error loading data';
+            statusEl.style.color = '#dc2626';
+            renderError();
+          });
+      }
+
+      function badge(v) {
+        var cls = v === 'A' ? 'a' : 'b';
+        return '<span class="variant-badge ' + cls + '">' + v + '</span>';
+      }
+
+      function gridRow(label, valA, valB, cls, isLast) {
+        var extra = cls ? ' ' + cls : '';
+        var last = isLast ? ' gt-last' : '';
+        return '<div class="gt-cell' + last + '">' + label + '</div><div class="gt-cell' + extra + last + '">' + valA + '</div><div class="gt-cell' + extra + last + '">' + valB + '</div>';
+      }
+
+      function renderOverview(overview) {
+        var h = '<h3 style="font-size:14px;font-weight:600;color:#374151;margin-bottom:12px;">Overview</h3>';
+        h += '<div class="grid-table">';
+        h += '<div class="gt-header">Metric</div><div class="gt-header">Variant A</div><div class="gt-header">Variant B</div>';
+        var a = overview.A || { visitors: 0, convertedVisitors: 0, conversionRate: 0, signupEvents: 0 };
+        var b = overview.B || { visitors: 0, convertedVisitors: 0, conversionRate: 0, signupEvents: 0 };
+        h += gridRow('Visitors', a.visitors.toLocaleString(), b.visitors.toLocaleString());
+        h += gridRow('Converted Visitors', a.convertedVisitors.toLocaleString(), b.convertedVisitors.toLocaleString());
+        h += gridRow('Conversion Rate', a.conversionRate + '%', b.conversionRate + '%', 'conversion');
+        h += gridRow('Signup Events', a.signupEvents.toLocaleString(), b.signupEvents.toLocaleString(), '', true);
+        h += '</div>';
+        document.getElementById('overview-section').innerHTML = h;
+      }
+
+      function renderCtaPerformance(cta) {
+        var events = ['signup_top_success', 'signup_bottom_success'];
+        var labels = {
+          'signup_top_success': 'Top Signup Success',
+          'signup_bottom_success': 'Bottom Signup Success'
+        };
+        var h = '<h3 style="font-size:14px;font-weight:600;color:#374151;margin-bottom:12px;">Signup Engagement</h3>';
+        h += '<div class="grid-table">';
+        h += '<div class="gt-header">Event</div><div class="gt-header">Variant A</div><div class="gt-header">Variant B</div>';
+        events.forEach(function(e, idx) {
+          var a = (cta.A || {})[e] || 0;
+          var b = (cta.B || {})[e] || 0;
+          h += gridRow(labels[e] || e, a.toLocaleString(), b.toLocaleString(), '', idx === events.length - 1);
+        });
+        h += '</div>';
+        document.getElementById('cta-section').innerHTML = h;
+      }
+
+      function renderTestimonials(testimonials) {
+        var h = '<h3 style="font-size:14px;font-weight:600;color:#374151;margin-bottom:12px;">Testimonial Engagement</h3>';
+        h += '<div class="grid-table">';
+        h += '<div class="gt-header">Metric</div><div class="gt-header">Variant A</div><div class="gt-header">Variant B</div>';
+        for (var i = 1; i <= 5; i++) {
+          var k = String(i);
+          var a = (testimonials.A || {})[k] || 0;
+          var b = (testimonials.B || {})[k] || 0;
+          h += gridRow('Review #' + i + ' Clicks', a.toLocaleString(), b.toLocaleString(), '', i === 5);
+        }
+        h += '</div>';
+        document.getElementById('testimonial-section').innerHTML = h;
+      }
+
+      function renderEmailsCollected(emails) {
+        var a = (emails && emails.A) || 0;
+        var b = (emails && emails.B) || 0;
+        var h = '<h3 style="font-size:14px;font-weight:600;color:#374151;margin-bottom:12px;">Emails Collected per Variant</h3>';
+        h += '<div class="grid-table">';
+        h += '<div class="gt-header">Metric</div><div class="gt-header">Variant A</div><div class="gt-header">Variant B</div>';
+        h += gridRow('Unique Emails', a.toLocaleString(), b.toLocaleString(), '', true);
+        h += '</div>';
+        document.getElementById('emails-section').innerHTML = h;
+      }
+
+      function renderCarousel(carousel) {
+        var h = '<h3 style="font-size:14px;font-weight:600;color:#374151;margin-bottom:12px;">Carousel Usage</h3>';
+        h += '<div class="stat-cards" style="grid-template-columns:repeat(2,1fr);">';
+        ['A', 'B'].forEach(function(v) {
+          var d = carousel[v] || { left: 0, right: 0 };
+          var bg = v === 'A' ? '#eff6ff' : '#fdf4ff';
+          var accent = v === 'A' ? '#2563eb' : '#9333ea';
+          h += '<div class="stat-card" style="background:' + bg + '">';
+          h += '<div class="value" style="color:' + accent + ';font-size:22px;">' + d.left + ' &larr; &middot; &rarr; ' + d.right + '</div>';
+          h += '<div class="label">Left / Right — Variant ' + v + '</div>';
+          h += '</div>';
+        });
+        h += '</div>';
+        document.getElementById('carousel-section').innerHTML = h;
+      }
+
+      function renderError() {
+        ['overview-section', 'cta-section', 'testimonial-section', 'emails-section', 'carousel-section'].forEach(function(id) {
+          var el = document.getElementById(id);
+          if (el) el.innerHTML = '<div class="empty-stats">Unable to load analytics data</div>';
+        });
+      }
+
+      // Refresh button
+      document.getElementById('btn-refresh').addEventListener('click', fetchDashboard);
+
+      // Reset button with confirmation
+      document.getElementById('btn-reset').addEventListener('click', function() {
+        if (!confirm('Are you sure you want to delete ALL analytics data? This cannot be undone.')) return;
+        var btn = this;
+        btn.disabled = true;
+        btn.textContent = 'Resetting...';
+        fetch('/api/stats/reset', { method: 'DELETE' })
+          .then(function(r) { return r.json(); })
+          .then(function() {
+            btn.disabled = false;
+            btn.textContent = 'Reset All Data';
+            fetchDashboard();
+          })
+          .catch(function() {
+            btn.disabled = false;
+            btn.textContent = 'Reset All Data';
+            alert('Failed to reset analytics data');
+          });
+      });
+
+      // Initial fetch + auto-refresh
+      fetchDashboard();
+      setInterval(fetchDashboard, REFRESH_MS);
+    })();
+  </script>
+</body>
+</html>

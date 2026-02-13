@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>Sign In — MetricFlow</title>
+  <link href="https://fonts.googleapis.com" rel="preconnect"/>
+  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet"/>
+  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#7f0df2",
+            "primary-dark": "#5e0ba6",
+            "background-light": "#f7f5f8",
+          },
+          fontFamily: { "display": ["Manrope", "sans-serif"] },
+        },
+      },
+    }
+  </script>
+</head>
+<body class="bg-background-light font-display min-h-screen flex flex-col">
+
+<!-- Navbar -->
+<nav class="w-full border-b border-gray-200 bg-white/80 backdrop-blur-md">
+  <div class="max-w-7xl mx-auto flex items-center justify-between px-6 py-4">
+    <a class="flex items-center gap-2" href="/">
+      <div class="bg-primary/10 p-2 rounded-lg">
+        <span class="material-icons-round text-primary text-2xl">insights</span>
+      </div>
+      <span class="text-xl font-bold tracking-tight text-slate-900">MetricFlow</span>
+    </a>
+    <a href="/" class="text-sm text-slate-500 hover:text-primary transition-colors">← Back to home</a>
+  </div>
+</nav>
+
+<!-- Login Card -->
+<main class="flex-1 flex items-center justify-center px-4 py-16">
+  <div class="w-full max-w-md">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-100 p-8">
+      <div class="text-center mb-8">
+        <div class="inline-flex items-center justify-center w-14 h-14 bg-primary/10 rounded-2xl mb-4">
+          <span class="material-icons-round text-primary text-3xl">lock_open</span>
+        </div>
+        <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Welcome back</h1>
+        <p class="text-slate-500 text-sm mt-1">Sign in to access your MetricFlow dashboard</p>
+      </div>
+
+      <!-- Error banner -->
+      <div id="login-error" class="hidden mb-4 p-3 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm"></div>
+
+      <!-- Login Form -->
+      <form id="login-form" novalidate class="space-y-4">
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 mb-1" for="login-email">Email address</label>
+          <div class="relative">
+            <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+              <span class="material-icons-round text-slate-400 text-lg">mail_outline</span>
+            </div>
+            <input
+              id="login-email"
+              type="email"
+              placeholder="you@company.com"
+              autocomplete="email"
+              class="w-full pl-10 pr-4 py-3 border border-slate-200 rounded-xl text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary placeholder-slate-400"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 mb-1" for="login-password">Password</label>
+          <div class="relative">
+            <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+              <span class="material-icons-round text-slate-400 text-lg">lock_outline</span>
+            </div>
+            <input
+              id="login-password"
+              type="password"
+              placeholder="Enter your password"
+              autocomplete="current-password"
+              class="w-full pl-10 pr-4 py-3 border border-slate-200 rounded-xl text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary placeholder-slate-400"
+            />
+          </div>
+        </div>
+
+        <button
+          id="login-btn"
+          type="submit"
+          class="w-full py-3 px-6 bg-primary hover:bg-primary-dark text-white font-semibold rounded-xl transition-all shadow-lg shadow-primary/30 hover:shadow-primary/40 hover:-translate-y-0.5 text-sm mt-2"
+        >
+          Sign In
+        </button>
+      </form>
+
+      <p class="text-center text-sm text-slate-500 mt-6">
+        Don't have an account?
+        <a href="/" class="text-primary font-semibold hover:underline">Sign up free</a>
+      </p>
+    </div>
+  </div>
+</main>
+
+<script>
+  (function () {
+    var emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    function showError(msg) {
+      var el = document.getElementById('login-error');
+      if (el) { el.textContent = msg; el.classList.remove('hidden'); }
+    }
+    function hideError() {
+      var el = document.getElementById('login-error');
+      if (el) el.classList.add('hidden');
+    }
+    function setLoading(loading) {
+      var btn = document.getElementById('login-btn');
+      if (btn) { btn.disabled = loading; btn.textContent = loading ? 'Signing in…' : 'Sign In'; }
+    }
+
+    // Track login_attempt via landing-service /track
+    function trackEvent(eventType) {
+      fetch('/track', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ eventType: eventType, metadata: {} }),
+      }).catch(function () {});
+    }
+
+    document.getElementById('login-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      hideError();
+
+      var email = (document.getElementById('login-email').value || '').trim();
+      var password = (document.getElementById('login-password').value || '').trim();
+
+      if (!email || !emailRegex.test(email)) {
+        showError('Please enter a valid email address.');
+        document.getElementById('login-email').focus();
+        return;
+      }
+      if (!password) {
+        showError('Password is required.');
+        document.getElementById('login-password').focus();
+        return;
+      }
+
+      setLoading(true);
+      trackEvent('login_attempt');
+
+      fetch('/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email, password: password }),
+      })
+        .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, status: r.status, data: d }; }); })
+        .then(function (res) {
+          if (res.ok && res.data.success) {
+            // login_success tracked server-side; redirect to admin dashboard
+            window.location.href = 'http://localhost:3001';
+          } else {
+            setLoading(false);
+            var msg = (res.data && res.data.error) || 'Sign in failed. Please try again.';
+            if (res.status === 401) {
+              // login_failed tracked server-side
+              showError(msg + ' — Need an account? Sign up on the home page.');
+            } else {
+              showError(msg);
+            }
+          }
+        })
+        .catch(function () {
+          setLoading(false);
+          showError('Network error. Please try again.');
+        });
+    });
+  })();
+</script>
+
+</body>
+</html>

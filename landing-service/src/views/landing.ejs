@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>MetricFlow - Marketing Analytics Platform</title>
+  <link href="https://fonts.googleapis.com" rel="preconnect"/>
+  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet"/>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#7f0df2",
+            "primary-dark": "#5e0ba6",
+            "background-light": "#f7f5f8",
+            "background-dark": "#191022",
+            "surface-light": "#ffffff",
+            "surface-dark": "#231830",
+          },
+          fontFamily: {
+            "display": ["Manrope", "sans-serif"]
+          },
+          borderRadius: {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "2xl": "1rem",
+            "full": "9999px"
+          },
+          boxShadow: {
+            "soft": "0 4px 20px -2px rgba(127, 13, 242, 0.1)",
+            "glow": "0 0 15px rgba(127, 13, 242, 0.3)",
+          }
+        },
+      },
+    }
+  </script>
+  <style>
+    @keyframes bounce-float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+    .float-badge { animation: bounce-float 3s ease-in-out infinite; }
+  </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark text-slate-800 dark:text-slate-100 font-display selection:bg-primary/30 selection:text-primary-dark">
+
+<!-- ─── Navbar (shared A/B) ──────────────────────────────────────────── -->
+<nav class="fixed w-full z-50 top-0 start-0 border-b border-gray-200 dark:border-white/10 bg-surface-light/80 dark:bg-background-dark/80 backdrop-blur-md">
+  <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between px-6 py-4">
+    <a class="flex items-center gap-2 group" href="/">
+      <div class="bg-primary/10 p-2 rounded-lg group-hover:bg-primary/20 transition-colors">
+        <span class="material-icons-round text-primary text-2xl">insights</span>
+      </div>
+      <span class="self-center text-xl font-bold whitespace-nowrap dark:text-white tracking-tight">MetricFlow</span>
+    </a>
+  </div>
+</nav>
+
+<!-- ─── Hero Section ─────────────────────────────────────────────────── -->
+<section class="relative pt-32 pb-20 lg:pt-40 lg:pb-28 overflow-hidden">
+  <!-- Background blobs -->
+  <div class="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full z-0 pointer-events-none opacity-40 dark:opacity-20">
+    <div class="absolute top-[10%] left-[10%] w-[30rem] h-[30rem] bg-primary/20 rounded-full blur-[100px]"></div>
+    <div class="absolute bottom-[10%] right-[10%] w-[25rem] h-[25rem] bg-purple-400/20 rounded-full blur-[100px]"></div>
+  </div>
+
+  <div class="max-w-7xl mx-auto px-6 relative z-10">
+
+    <% if (variant === 'A') { %>
+    <!-- ── Variant A: Horizontal split (text left, dashboard right) ──── -->
+    <div class="grid lg:grid-cols-2 gap-12 lg:gap-8 items-center">
+
+      <!-- Left: copy + CTA form -->
+      <div class="text-center lg:text-left space-y-8">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-semibold uppercase tracking-wider mb-2">
+          <span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+          New Feature Release v2.0
+        </div>
+        <h1 class="text-4xl md:text-5xl lg:text-6xl font-extrabold text-slate-900 dark:text-white leading-[1.15] tracking-tight">
+          Turn Visitors Into Customers With <span class="text-primary bg-clip-text text-transparent bg-gradient-to-r from-primary to-purple-400">Real-Time Analytics</span>
+        </h1>
+        <p class="text-lg text-slate-600 dark:text-slate-300 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+          Unlock the power of your data without the complexity. MetricFlow gives you the actionable insights you need to optimize campaigns, reduce churn, and grow revenue faster.
+        </p>
+        <form class="flex flex-col sm:flex-row gap-3 max-w-lg mx-auto lg:mx-0" id="hero-form" novalidate>
+          <div class="relative flex-grow">
+            <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+              <span class="material-icons-round text-slate-400">mail_outline</span>
+            </div>
+            <input class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-slate-900 dark:text-white text-base rounded-xl focus:ring-primary focus:border-primary block w-full pl-10 p-3.5 placeholder-slate-400 shadow-sm" id="hero-email" placeholder="Enter your work email" type="text"/>
+          </div>
+          <button class="inline-flex items-center justify-center px-8 py-3.5 text-base font-semibold text-white bg-primary rounded-xl hover:bg-primary-dark transition-all shadow-lg shadow-primary/30 hover:shadow-xl hover:shadow-primary/40 hover:-translate-y-0.5 whitespace-nowrap" id="cta-button" type="submit">
+            <%= ctaText %>
+          </button>
+        </form>
+        <p id="hero-error" class="text-red-500 text-sm mt-2" style="display:none"></p>
+        <p id="hero-success" class="text-green-600 text-sm font-semibold mt-2" style="display:none">You're In! Our team will reach out.</p>
+      </div>
+
+      <!-- Right: dashboard widget -->
+      <div class="relative lg:h-auto w-full flex justify-center lg:justify-end">
+        <div class="relative w-full max-w-lg bg-surface-light/70 dark:bg-surface-dark/60 backdrop-blur-xl border border-white/40 dark:border-white/10 rounded-2xl shadow-2xl p-4 md:p-6 overflow-hidden">
+          <div class="flex items-center justify-between mb-6">
+            <div>
+              <h3 class="text-sm font-bold text-slate-800 dark:text-white">Performance Overview</h3>
+              <p class="text-xs text-slate-500">Last 30 Days</p>
+            </div>
+            <div class="p-2 bg-primary/10 rounded-lg">
+              <span class="material-icons-round text-primary text-sm">calendar_today</span>
+            </div>
+          </div>
+          <div class="relative h-48 w-full bg-gradient-to-b from-primary/5 to-transparent rounded-lg border border-primary/10 p-4 mb-6 flex items-end justify-between gap-2">
+            <div class="w-1/6 bg-primary/20 h-[40%] rounded-t-sm hover:bg-primary/40 transition-colors cursor-pointer relative group">
+              <div class="absolute -top-8 left-1/2 -translate-x-1/2 bg-slate-800 text-white text-[10px] px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">2.4k Visits</div>
+            </div>
+            <div class="w-1/6 bg-primary/30 h-[65%] rounded-t-sm hover:bg-primary/50 transition-colors cursor-pointer relative group">
+              <div class="absolute -top-8 left-1/2 -translate-x-1/2 bg-slate-800 text-white text-[10px] px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">4.1k Visits</div>
+            </div>
+            <div class="w-1/6 bg-primary/40 h-[50%] rounded-t-sm hover:bg-primary/60 transition-colors cursor-pointer relative group">
+              <div class="absolute -top-8 left-1/2 -translate-x-1/2 bg-slate-800 text-white text-[10px] px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">3.2k Visits</div>
+            </div>
+            <div class="w-1/6 bg-primary/60 h-[85%] rounded-t-sm hover:bg-primary/80 transition-colors cursor-pointer relative group">
+              <div class="absolute -top-8 left-1/2 -translate-x-1/2 bg-slate-800 text-white text-[10px] px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">5.8k Visits</div>
+            </div>
+            <div class="w-1/6 bg-primary h-[70%] rounded-t-sm hover:bg-primary-dark transition-colors cursor-pointer relative group shadow-glow">
+              <div class="absolute -top-8 left-1/2 -translate-x-1/2 bg-slate-800 text-white text-[10px] px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">4.9k Visits</div>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <div class="bg-white dark:bg-slate-800 p-4 rounded-xl shadow-sm border border-slate-100 dark:border-slate-700">
+              <div class="flex items-center gap-2 mb-1">
+                <span class="w-2 h-2 rounded-full bg-green-400"></span>
+                <span class="text-xs text-slate-500">Active Users</span>
+              </div>
+              <p class="text-xl font-bold text-slate-800 dark:text-white">1,248</p>
+              <span class="text-[10px] text-green-500 font-medium">+12.5% vs last week</span>
+            </div>
+            <div class="bg-white dark:bg-slate-800 p-4 rounded-xl shadow-sm border border-slate-100 dark:border-slate-700">
+              <div class="flex items-center gap-2 mb-1">
+                <span class="w-2 h-2 rounded-full bg-primary"></span>
+                <span class="text-xs text-slate-500">Conversion Rate</span>
+              </div>
+              <p class="text-xl font-bold text-slate-800 dark:text-white">4.8%</p>
+              <span class="text-[10px] text-primary font-medium">+2.1% vs last week</span>
+            </div>
+          </div>
+        </div>
+        <div class="float-badge absolute -bottom-6 -left-6 bg-white dark:bg-surface-dark p-4 rounded-xl shadow-soft border border-slate-100 dark:border-slate-700 w-48 hidden md:block">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center">
+              <span class="material-icons-round text-green-600">trending_up</span>
+            </div>
+            <div>
+              <p class="text-xs text-slate-500">Revenue</p>
+              <p class="text-sm font-bold text-slate-900 dark:text-white">+$12,450</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- end Variant A grid -->
+
+    <% } else { %>
+    <!-- ── Variant B: Vertical centered (text top, dashboard below) ─── -->
+    <div class="flex flex-col items-center text-center">
+
+      <!-- Top: copy + CTA form -->
+      <div class="max-w-3xl space-y-8 mb-16">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-semibold uppercase tracking-wider mb-2">
+          <span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+          New Feature Release v2.0
+        </div>
+        <h1 class="text-4xl md:text-5xl lg:text-6xl font-extrabold text-slate-900 dark:text-white leading-[1.15] tracking-tight">
+          Turn Visitors Into Customers With <span class="text-primary bg-clip-text text-transparent bg-gradient-to-r from-primary to-purple-400">Real-Time Analytics</span>
+        </h1>
+        <p class="text-lg text-slate-600 dark:text-slate-300 max-w-2xl mx-auto leading-relaxed">
+          Unlock the power of your data without the complexity. MetricFlow gives you the actionable insights you need to optimize campaigns, reduce churn, and grow revenue faster.
+        </p>
+        <form class="flex flex-col sm:flex-row gap-3 max-w-lg mx-auto" id="hero-form" novalidate>
+          <div class="relative flex-grow">
+            <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+              <span class="material-icons-round text-slate-400">mail_outline</span>
+            </div>
+            <input class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-slate-900 dark:text-white text-base rounded-xl focus:ring-primary focus:border-primary block w-full pl-10 p-3.5 placeholder-slate-400 shadow-sm" id="hero-email" placeholder="Enter your work email" type="text"/>
+          </div>
+          <button class="inline-flex items-center justify-center px-8 py-3.5 text-base font-semibold text-white bg-primary rounded-xl hover:bg-primary-dark transition-all shadow-lg shadow-primary/30 hover:shadow-xl hover:shadow-primary/40 hover:-translate-y-0.5 whitespace-nowrap" id="cta-button" type="submit">
+            <%= ctaText %>
+          </button>
+        </form>
+        <p id="hero-error" class="text-red-500 text-sm mt-2" style="display:none"></p>
+        <p id="hero-success" class="text-green-600 text-sm font-semibold mt-2" style="display:none">You're In! Our team will reach out.</p>
+      </div>
+
+      <!-- Bottom: dashboard widget -->
+      <div class="relative w-full max-w-4xl">
+        <div class="relative w-full max-w-lg mx-auto bg-surface-light/70 dark:bg-surface-dark/60 backdrop-blur-xl border border-white/40 dark:border-white/10 rounded-2xl shadow-2xl p-4 md:p-6 overflow-hidden">
+          <div class="flex items-center justify-between mb-6 text-left">
+            <div>
+              <h3 class="text-sm font-bold text-slate-800 dark:text-white">Performance Overview</h3>
+              <p class="text-xs text-slate-500">Last 30 Days</p>
+            </div>
+            <div class="p-2 bg-primary/10 rounded-lg">
+              <span class="material-icons-round text-primary text-sm">calendar_today</span>
+            </div>
+          </div>
+          <div class="relative h-48 w-full bg-gradient-to-b from-primary/5 to-transparent rounded-lg border border-primary/10 p-4 mb-6 flex items-end justify-between gap-2">
+            <div class="w-1/6 bg-primary/20 h-[40%] rounded-t-sm hover:bg-primary/40 transition-colors cursor-pointer relative group">
+              <div class="absolute -top-8 left-1/2 -translate-x-1/2 bg-slate-800 text-white text-[10px] px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">2.4k Visits</div>
+            </div>
+            <div class="w-1/6 bg-primary/30 h-[65%] rounded-t-sm hover:bg-primary/50 transition-colors cursor-pointer relative group">
+              <div class="absolute -top-8 left-1/2 -translate-x-1/2 bg-slate-800 text-white text-[10px] px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">4.1k Visits</div>
+            </div>
+            <div class="w-1/6 bg-primary/40 h-[50%] rounded-t-sm hover:bg-primary/60 transition-colors cursor-pointer relative group">
+              <div class="absolute -top-8 left-1/2 -translate-x-1/2 bg-slate-800 text-white text-[10px] px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">3.2k Visits</div>
+            </div>
+            <div class="w-1/6 bg-primary/60 h-[85%] rounded-t-sm hover:bg-primary/80 transition-colors cursor-pointer relative group">
+              <div class="absolute -top-8 left-1/2 -translate-x-1/2 bg-slate-800 text-white text-[10px] px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">5.8k Visits</div>
+            </div>
+            <div class="w-1/6 bg-primary h-[70%] rounded-t-sm hover:bg-primary-dark transition-colors cursor-pointer relative group shadow-glow">
+              <div class="absolute -top-8 left-1/2 -translate-x-1/2 bg-slate-800 text-white text-[10px] px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">4.9k Visits</div>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-4 text-left">
+            <div class="bg-white dark:bg-slate-800 p-4 rounded-xl shadow-sm border border-slate-100 dark:border-slate-700">
+              <div class="flex items-center gap-2 mb-1">
+                <span class="w-2 h-2 rounded-full bg-green-400"></span>
+                <span class="text-xs text-slate-500">Active Users</span>
+              </div>
+              <p class="text-xl font-bold text-slate-800 dark:text-white">1,248</p>
+              <span class="text-[10px] text-green-500 font-medium">+12.5% vs last week</span>
+            </div>
+            <div class="bg-white dark:bg-slate-800 p-4 rounded-xl shadow-sm border border-slate-100 dark:border-slate-700">
+              <div class="flex items-center gap-2 mb-1">
+                <span class="w-2 h-2 rounded-full bg-primary"></span>
+                <span class="text-xs text-slate-500">Conversion Rate</span>
+              </div>
+              <p class="text-xl font-bold text-slate-800 dark:text-white">4.8%</p>
+              <span class="text-[10px] text-primary font-medium">+2.1% vs last week</span>
+            </div>
+          </div>
+        </div>
+        <div class="float-badge absolute -bottom-6 left-20 bg-white dark:bg-surface-dark p-4 rounded-xl shadow-soft border border-slate-100 dark:border-slate-700 w-48 hidden md:block">
+          <div class="flex items-center gap-3 text-left">
+            <div class="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center">
+              <span class="material-icons-round text-green-600">trending_up</span>
+            </div>
+            <div>
+              <p class="text-xs text-slate-500">Revenue</p>
+              <p class="text-sm font-bold text-slate-900 dark:text-white">+$12,450</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- end Variant B flex -->
+    <% } %>
+
+  </div>
+</section>
+
+<!-- ─── Testimonials (shared A/B) ────────────────────────────────────── -->
+<section class="py-24 border-y border-slate-200 dark:border-white/5 bg-white dark:bg-surface-dark/50">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="text-center max-w-3xl mx-auto mb-16">
+      <h2 class="text-3xl md:text-4xl font-bold text-slate-900 dark:text-white mb-4">Don't just take our word for it</h2>
+      <p class="text-slate-600 dark:text-slate-400 text-lg">See what our customers have to say about their growth.</p>
+    </div>
+
+    <!-- Carousel -->
+    <div class="relative">
+      <button id="testimonial-prev" class="absolute -left-5 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-md flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors disabled:opacity-30 disabled:cursor-not-allowed">
+        <span class="material-icons-round text-xl" style="line-height:1">chevron_left</span>
+      </button>
+      <button id="testimonial-next" class="absolute -right-5 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-md flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors disabled:opacity-30 disabled:cursor-not-allowed">
+        <span class="material-icons-round text-xl" style="line-height:1">chevron_right</span>
+      </button>
+
+      <%
+        var reviewMeta = {
+          1: { preview: '"MetricFlow transformed how we understand our user journey. We saw a 24% increase in conversions within the first month. The onboarding was seamless and the support team was always available to help our team get up to speed quickly."', initials: 'AR', name: 'Alex Rivera', title: 'VP of Marketing at Acme Corp' },
+          2: { preview: '"The real-time insights are a game-changer. We no longer guess what our users want — we let the data lead our product roadmap decisions. I\'ve evaluated at least a dozen analytics platforms over the past three years, and MetricFlow is by far the most intuitive. What used to take our data team three days now takes 15 minutes, and we\'ve shipped four major features this quarter directly informed by MetricFlow data."', initials: 'MS', name: 'Marcus Smith', title: 'Product Lead at SaaSify' },
+          3: { preview: '"Setting up event tracking used to take weeks of back-and-forth with engineering. With MetricFlow, our marketing team was running in under 30 minutes — no engineering support required. It\'s the most intuitive tool in our stack, and the pre-built templates saved us a huge amount of time."', initials: 'KL', name: 'Karen Lee', title: 'Marketing Director at Techflow' },
+          4: { preview: '"From a technical standpoint, MetricFlow\'s API is incredibly well-designed. Integration took our engineers less than a day, and the SDK handles edge cases gracefully. But what really sets it apart is how it bridges the gap between our engineering and growth teams — everyone works from the same source of truth, eliminating entire categories of internal debates about which numbers were correct."', initials: 'PP', name: 'Priya Patel', title: 'CTO at Launchpad' },
+          5: { preview: '"As a CEO, I need visibility into how our product is performing without bugging my engineering team for reports. MetricFlow gives me exactly that. I check it every morning and it\'s the first thing I show investors when discussing our growth metrics."', initials: 'JT', name: 'James Thornton', title: 'CEO at GrowthBase' }
+        };
+      %>
+      <div class="grid grid-cols-3 gap-8">
+
+        <% flags.testimonialOrder.forEach(function(n) { var r = reviewMeta[n]; %>
+        <div class="testimonial-card bg-background-light dark:bg-background-dark p-8 rounded-2xl border border-slate-100 dark:border-slate-800 flex flex-col h-full">
+          <div class="flex mb-4">
+            <span class="material-icons-round text-yellow-400 text-sm">star</span>
+            <span class="material-icons-round text-yellow-400 text-sm">star</span>
+            <span class="material-icons-round text-yellow-400 text-sm">star</span>
+            <span class="material-icons-round text-yellow-400 text-sm">star</span>
+            <span class="material-icons-round text-yellow-400 text-sm">star</span>
+          </div>
+          <p class="text-slate-700 dark:text-slate-300 mb-6 italic leading-relaxed overflow-hidden" style="-webkit-line-clamp:4;display:-webkit-box;-webkit-box-orient:vertical;">
+            <%= r.preview %>
+          </p>
+          <div class="flex items-center gap-3 mb-6 mt-auto">
+            <div class="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center font-bold text-primary flex-shrink-0"><%= r.initials %></div>
+            <div>
+              <p class="text-sm font-bold text-slate-900 dark:text-white"><%= r.name %></p>
+              <p class="text-xs text-slate-500"><%= r.title %></p>
+            </div>
+          </div>
+          <button class="w-full py-2.5 px-4 bg-white dark:bg-surface-dark border border-slate-200 dark:border-slate-700 rounded-lg text-sm font-semibold text-primary hover:bg-primary/5 transition-colors testimonial-btn" data-review="<%= n %>">
+            Read Full Review
+          </button>
+        </div>
+        <% }) %>
+
+      </div><!-- /grid -->
+    </div><!-- /carousel -->
+  </div>
+
+  <!-- Review Modal -->
+  <div id="review-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+    <div class="bg-white dark:bg-surface-dark rounded-2xl shadow-2xl max-w-lg w-full p-8 relative">
+      <button id="modal-close" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-700 flex items-center justify-center text-slate-500 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600 transition-colors">
+        <span class="material-icons-round text-lg" style="line-height:1">close</span>
+      </button>
+      <div class="flex mb-5">
+        <span class="material-icons-round text-yellow-400 text-sm">star</span>
+        <span class="material-icons-round text-yellow-400 text-sm">star</span>
+        <span class="material-icons-round text-yellow-400 text-sm">star</span>
+        <span class="material-icons-round text-yellow-400 text-sm">star</span>
+        <span class="material-icons-round text-yellow-400 text-sm">star</span>
+      </div>
+      <p id="modal-review-text" class="text-slate-700 dark:text-slate-300 italic leading-relaxed mb-6 text-base"></p>
+      <div class="flex items-center gap-3 pt-4 border-t border-slate-100 dark:border-slate-700">
+        <div id="modal-avatar" class="w-12 h-12 rounded-full bg-primary/20 flex items-center justify-center font-bold text-primary text-lg flex-shrink-0"></div>
+        <div>
+          <p id="modal-author-name" class="font-bold text-slate-900 dark:text-white"></p>
+          <p id="modal-author-title" class="text-sm text-slate-500"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── Features Section (flag-gated) ───────────────────────────────── -->
+<% if (flags.showFeaturesSection) { %>
+<section class="py-24 bg-white dark:bg-surface-dark relative">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="text-center max-w-3xl mx-auto mb-16">
+      <h2 class="text-3xl md:text-4xl font-bold text-slate-900 dark:text-white mb-4">Everything you need to grow</h2>
+      <p class="text-slate-600 dark:text-slate-300 text-lg">Powerful features wrapped in a simple interface. We handle the complexity of data so you can focus on strategy.</p>
+    </div>
+    <div class="grid md:grid-cols-3 gap-8">
+      <div class="group bg-background-light dark:bg-background-dark p-8 rounded-2xl border border-transparent hover:border-primary/20 transition-all hover:shadow-soft cursor-default">
+        <div class="w-14 h-14 bg-white dark:bg-surface-dark rounded-xl flex items-center justify-center shadow-sm mb-6 group-hover:scale-110 transition-transform duration-300">
+          <span class="material-icons-round text-primary text-3xl">radar</span>
+        </div>
+        <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-3">Event Tracking</h3>
+        <p class="text-slate-600 dark:text-slate-400 leading-relaxed">
+          Automatically capture every click, scroll, and form submission without writing a single line of code.
+        </p>
+      </div>
+      <div class="group bg-background-light dark:bg-background-dark p-8 rounded-2xl border border-transparent hover:border-primary/20 transition-all hover:shadow-soft cursor-default">
+        <div class="w-14 h-14 bg-white dark:bg-surface-dark rounded-xl flex items-center justify-center shadow-sm mb-6 group-hover:scale-110 transition-transform duration-300">
+          <span class="material-icons-round text-primary text-3xl">compare_arrows</span>
+        </div>
+        <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-3">A/B Testing</h3>
+        <p class="text-slate-600 dark:text-slate-400 leading-relaxed">
+          Run experiments on your landing pages and funnels to discover what converts best with statistical significance.
+        </p>
+      </div>
+      <div class="group bg-background-light dark:bg-background-dark p-8 rounded-2xl border border-transparent hover:border-primary/20 transition-all hover:shadow-soft cursor-default">
+        <div class="w-14 h-14 bg-white dark:bg-surface-dark rounded-xl flex items-center justify-center shadow-sm mb-6 group-hover:scale-110 transition-transform duration-300">
+          <span class="material-icons-round text-primary text-3xl">dashboard_customize</span>
+        </div>
+        <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-3">Insights Dashboard</h3>
+        <p class="text-slate-600 dark:text-slate-400 leading-relaxed">
+          Visualize your entire customer journey in one place. Custom reports delivered straight to your inbox.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+<% } %>
+
+<!-- ─── Bottom CTA Section (shared A/B) ─────────────────────────────── -->
+<section class="py-20 bg-surface-light dark:bg-surface-dark border-t border-slate-200 dark:border-slate-800">
+  <div class="max-w-4xl mx-auto px-6 text-center">
+    <div class="bg-primary/5 dark:bg-primary/10 rounded-3xl p-10 md:p-16 border border-primary/10 relative overflow-hidden">
+      <div class="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 rounded-full bg-primary/10 blur-3xl"></div>
+      <div class="absolute bottom-0 left-0 -ml-16 -mb-16 w-64 h-64 rounded-full bg-purple-400/10 blur-3xl"></div>
+      <div class="relative z-10">
+        <h2 class="text-3xl md:text-4xl font-bold text-slate-900 dark:text-white mb-4">Ready to optimize your growth?</h2>
+        <p class="text-slate-600 dark:text-slate-300 text-lg">Join 10,000+ marketers who use MetricFlow to make data-driven decisions every day.</p>
+        <p class="text-sm font-medium text-primary mt-6">Request a free demo today. Our team will reach out to you.</p>
+        <form class="flex flex-col sm:flex-row gap-3 justify-center mt-6" id="bottom-cta-form">
+          <div class="relative flex-1 max-w-sm">
+            <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+              <span class="material-icons-round text-slate-400 text-sm">mail_outline</span>
+            </div>
+            <input class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-slate-900 dark:text-white text-sm rounded-xl focus:ring-primary focus:border-primary block w-full pl-9 p-3 placeholder-slate-400 shadow-sm" id="bottom-cta-email" placeholder="Enter your work email" type="text"/>
+          </div>
+          <button class="inline-flex items-center justify-center px-6 py-3 text-sm font-semibold text-white bg-primary rounded-xl hover:bg-primary-dark transition-all shadow-lg shadow-primary/30 whitespace-nowrap" id="bottom-cta-button" type="submit">
+            <%= ctaText %>
+          </button>
+        </form>
+        <p id="bottom-cta-error" class="text-red-500 text-sm mt-2" style="display:none"></p>
+        <p id="bottom-cta-success" class="text-green-600 text-sm font-semibold mt-2" style="display:none">You're In! Our team will reach out.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── Footer (shared A/B) ─────────────────────────────────────────── -->
+<footer class="bg-background-light dark:bg-background-dark border-t border-slate-200 dark:border-slate-800 py-10">
+  <div class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-6">
+    <a class="flex items-center gap-2" href="/">
+      <span class="material-icons-round text-primary text-2xl">insights</span>
+      <span class="self-center text-xl font-bold whitespace-nowrap dark:text-white">MetricFlow</span>
+    </a>
+    <p class="text-slate-500 text-sm">© 2026 MetricFlow Inc. All rights reserved.</p>
+  </div>
+</footer>
+
+<!-- ─── Tracking + Signup Script ─────────────────────────────────────── -->
+<script>
+  (function () {
+    var VARIANT = '<%= variant %>';
+
+    var SUCCESS_MSG = "You're In! Our team will reach out.";
+    var DUPLICATE_MSG = 'This email has already signed up. Please use a different email.';
+    var INVALID_MSG = 'Please enter a valid email address.';
+    var NETWORK_MSG = 'Network error. Please try again.';
+
+    function isValidEmail(email) {
+      if (!email) return false;
+      var trimmed = email.trim();
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed);
+    }
+
+    function trackEvent(eventType, metadata) {
+      fetch('/track', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ eventType: eventType, metadata: metadata || {} }),
+      }).catch(function () {});
+    }
+
+    // Page view
+    trackEvent('page_view', { variant: VARIANT, url: window.location.pathname });
+
+    // Full review text for modal
+    var reviewData = {
+      'testimonial_read_full_1': {
+        fullText: '"MetricFlow transformed how we understand our user journey. We saw a 24% increase in conversions within the first month of implementation. The onboarding was seamless and the support team was always available. Before MetricFlow, our team spent hours every week manually pulling reports and stitching together data from five different tools. Now everything lives in one place and our entire marketing team is aligned on the same numbers. It\'s the best investment we\'ve made this year."',
+        author: 'Alex Rivera', title: 'VP of Marketing at Acme Corp', initials: 'AR'
+      },
+      'testimonial_read_full_2': {
+        fullText: '"The real-time insights are a game-changer. We no longer guess what our users want — we let the data lead our product roadmap decisions. I\'ve evaluated at least a dozen analytics platforms over the past three years, and MetricFlow is by far the most intuitive. What used to take our data team three days — segmented funnel analysis with cohort breakdowns — now takes about 15 minutes. We\'ve shipped four major features this quarter that were directly informed by MetricFlow data, and all four have hit their success metrics. Our engineering team loves the API and our growth team loves the dashboard. It\'s rare to find a tool that truly serves both audiences equally well."',
+        author: 'Marcus Smith', title: 'Product Lead at SaaSify', initials: 'MS'
+      },
+      'testimonial_read_full_3': {
+        fullText: '"Setting up event tracking used to take weeks of back-and-forth with our engineering team. With MetricFlow, our marketing team was up and running in under 30 minutes — no engineering support required. It\'s the most intuitive tool in our stack, and the pre-built templates for common funnel events saved us a huge amount of setup time. Highly recommended for any growth team that wants to move fast."',
+        author: 'Karen Lee', title: 'Marketing Director at Techflow', initials: 'KL'
+      },
+      'testimonial_read_full_4': {
+        fullText: '"From a technical standpoint, MetricFlow\'s API is incredibly well-designed. Integration took our engineers less than a day, and the SDK handles edge cases gracefully. But what really sets it apart is how it bridges the gap between our engineering team and our growth team. Everyone is looking at the same data, using the same definitions, and making decisions based on the same source of truth. We eliminated an entire category of internal debates about which numbers were correct. The ROI has been significant — we estimate we\'ve saved over 200 hours of engineering time in the past six months alone."',
+        author: 'Priya Patel', title: 'CTO at Launchpad', initials: 'PP'
+      },
+      'testimonial_read_full_5': {
+        fullText: '"As a CEO, I need visibility into how our product is performing without needing to bug my engineering team for reports. MetricFlow gives me exactly that. I check it every morning and it\'s the first thing I show investors when discussing our growth metrics. The executive summary view is clean, the data is current to the minute, and I can drill down into specifics when I need to without getting lost. It\'s become an essential part of how I run the business."',
+        author: 'James Thornton', title: 'CEO at GrowthBase', initials: 'JT'
+      }
+    };
+
+    // Testimonial carousel (3 visible at a time out of 5)
+    var tPage = 1, tMax = 2;
+    function updateCarousel() {
+      document.querySelectorAll('.testimonial-card').forEach(function (card, i) {
+        if (i >= tPage && i < tPage + 3) {
+          card.classList.remove('hidden');
+        } else {
+          card.classList.add('hidden');
+        }
+      });
+      var prev = document.getElementById('testimonial-prev');
+      var next = document.getElementById('testimonial-next');
+      if (prev) prev.disabled = (tPage === 0);
+      if (next) next.disabled = (tPage === tMax);
+    }
+    var tPrev = document.getElementById('testimonial-prev');
+    var tNext = document.getElementById('testimonial-next');
+    if (tPrev) tPrev.addEventListener('click', function () { if (tPage > 0) { tPage--; updateCarousel(); trackEvent('testimonial_carousel_left', { variant: VARIANT }); } });
+    if (tNext) tNext.addEventListener('click', function () { if (tPage < tMax) { tPage++; updateCarousel(); trackEvent('testimonial_carousel_right', { variant: VARIANT }); } });
+    updateCarousel();
+
+    // Testimonial "Read Full Review" — track + open modal
+    document.querySelectorAll('.testimonial-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var reviewNum = btn.getAttribute('data-review');
+        if (!reviewNum) return;
+        trackEvent('testimonial_open', { variant: VARIANT, reviewId: parseInt(reviewNum, 10) });
+        var data = reviewData['testimonial_read_full_' + reviewNum];
+        if (data) {
+          document.getElementById('modal-review-text').textContent = data.fullText;
+          document.getElementById('modal-author-name').textContent = data.author;
+          document.getElementById('modal-author-title').textContent = data.title;
+          document.getElementById('modal-avatar').textContent = data.initials;
+          var modal = document.getElementById('review-modal');
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
+        }
+      });
+    });
+
+    // Modal close
+    var modalClose = document.getElementById('modal-close');
+    if (modalClose) {
+      modalClose.addEventListener('click', function () {
+        var modal = document.getElementById('review-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      });
+    }
+    var reviewModal = document.getElementById('review-modal');
+    if (reviewModal) {
+      reviewModal.addEventListener('click', function (e) {
+        if (e.target === this) {
+          this.classList.add('hidden');
+          this.classList.remove('flex');
+        }
+      });
+    }
+
+    // Shared signup form handler
+    function handleSignupForm(opts) {
+      var form = document.getElementById(opts.formId);
+      if (!form) return;
+
+      var emailEl = document.getElementById(opts.emailId);
+      var btnEl = document.getElementById(opts.btnId);
+      var errorEl = document.getElementById(opts.errorId);
+      var successEl = document.getElementById(opts.successId);
+      var originalText = btnEl ? btnEl.textContent.trim() : 'Request Free Demo';
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+
+        var email = emailEl ? emailEl.value.trim() : '';
+        if (errorEl) errorEl.style.display = 'none';
+        if (successEl) successEl.style.display = 'none';
+
+        if (!isValidEmail(email)) {
+          if (errorEl) { errorEl.textContent = INVALID_MSG; errorEl.style.display = 'block'; }
+          if (emailEl) emailEl.focus();
+          return;
+        }
+
+        if (btnEl) { btnEl.disabled = true; btnEl.textContent = 'Sending\u2026'; }
+
+        fetch('/signup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: email, source: opts.source }),
+        })
+          .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, status: r.status, data: d }; }); })
+          .then(function (res) {
+            if (btnEl) { btnEl.disabled = false; btnEl.textContent = originalText; }
+            if (res.ok) {
+              if (emailEl) emailEl.value = '';
+              if (successEl) { successEl.textContent = SUCCESS_MSG; successEl.style.display = 'block'; }
+            } else if (res.status === 409) {
+              if (errorEl) { errorEl.textContent = DUPLICATE_MSG; errorEl.style.display = 'block'; }
+            } else {
+              if (errorEl) { errorEl.textContent = (res.data && res.data.error) || 'Something went wrong. Please try again.'; errorEl.style.display = 'block'; }
+            }
+          })
+          .catch(function () {
+            if (btnEl) { btnEl.disabled = false; btnEl.textContent = originalText; }
+            if (errorEl) { errorEl.textContent = NETWORK_MSG; errorEl.style.display = 'block'; }
+          });
+      });
+    }
+
+    // Hero signup form
+    handleSignupForm({
+      formId: 'hero-form', emailId: 'hero-email', btnId: 'cta-button',
+      errorId: 'hero-error', successId: 'hero-success', source: 'hero'
+    });
+
+    // Bottom CTA form
+    handleSignupForm({
+      formId: 'bottom-cta-form', emailId: 'bottom-cta-email', btnId: 'bottom-cta-button',
+      errorId: 'bottom-cta-error', successId: 'bottom-cta-success', source: 'bottom'
+    });
+  })();
+</script>
+
+</body>
+</html>
